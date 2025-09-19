@@ -1,5 +1,6 @@
 defmodule LocationListTest do
   use ExUnit.Case, async: true
+  require Logger
 
   setup do
     {:ok, pid} = LocationList.start_link([])
@@ -35,5 +36,37 @@ defmodule LocationListTest do
     LocationList.store(pid, :right, 3)
 
     assert 11 == LocationList.get_distance(pid)
+  end
+
+  test "Challenge input", %{pid: pid} do
+    File.stream!("test/support/input")
+    |> Stream.each(fn line ->
+      [left, right] =
+        line |> String.split("   ") |> Enum.map(&String.trim/1) |> Enum.map(&String.to_integer/1)
+
+      LocationList.store(pid, :left, left)
+      LocationList.store(pid, :right, right)
+    end)
+    |> Stream.run()
+
+    distance = LocationList.get_distance(pid)
+    Logger.info(distance)
+    assert 0 < distance
+  end
+
+  test "it calculates similarity score", %{pid: pid} do
+    File.stream!("test/support/input")
+    |> Stream.each(fn line ->
+      [left, right] =
+        line |> String.split("   ") |> Enum.map(&String.trim/1) |> Enum.map(&String.to_integer/1)
+
+      LocationList.store(pid, :left, left)
+      LocationList.store(pid, :right, right)
+    end)
+    |> Stream.run()
+
+    similarity_score = LocationList.get_similarity_score(pid)
+    Logger.info("#{similarity_score}")
+    assert 0 < similarity_score
   end
 end
